@@ -14,8 +14,10 @@ use Tests\TestCase;
 |
 */
 
+// RefreshDatabase: every Feature test starts with empty tables, built from our migrations.
+// The tests use an SQLite database in memory (see phpunit.xml), so the real MySQL data is never touched.
 pest()->extend(TestCase::class)
- // ->use(RefreshDatabase::class)
+    ->use(RefreshDatabase::class)
     ->in('Feature');
 
 /*
