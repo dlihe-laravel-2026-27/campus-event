@@ -43,6 +43,11 @@
 
     {{-- flex-grow-1 makes the main area fill the screen, which pushes the footer to the bottom. --}}
     <main class="container py-4 flex-grow-1">
+        {{-- A "flash" message is stored in the session for one page load only, then forgotten. --}}
+        @if (session('success'))
+            <div class="alert alert-success">{{ session('success') }}</div>
+        @endif
+
         {{ $slot }}
     </main>
 

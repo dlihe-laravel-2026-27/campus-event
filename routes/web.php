@@ -7,5 +7,5 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [PageController::class, 'home'])->name('home');
 Route::get('/about', [PageController::class, 'about'])->name('about');
 
-Route::get('/events', [EventController::class, 'index'])->name('events.index');
-Route::get('/events/create', [EventController::class, 'create'])->name('events.create');
+// One line creates all 7 routes: events.index, create, store, show, edit, update and destroy.
+Route::resource('events', EventController::class);

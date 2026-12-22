@@ -11,7 +11,9 @@
                 <div class="card h-100">
                     <div class="card-body">
                         <span class="badge bg-secondary mb-2">{{ $event->club->name }}</span>
-                        <h5 class="card-title">{{ $event->title }}</h5>
+                        <h5 class="card-title">
+                            <a href="{{ route('events.show', $event) }}">{{ $event->title }}</a>
+                        </h5>
                         {{-- starts_at is a date object (see the cast in the Event model), so we can format it. --}}
                         <p class="card-text mb-1"><strong>When:</strong> {{ $event->starts_at->format('D j M Y, g:i A') }}</p>
                         <p class="card-text mb-1"><strong>Where:</strong> {{ $event->venue }}</p>
