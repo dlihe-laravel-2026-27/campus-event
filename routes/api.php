@@ -9,4 +9,6 @@ use Illuminate\Support\Facades\Route;
 // clash with the website's events.index and events.show.
 Route::apiResource('events', EventController::class)
     ->only(['index', 'show'])
-    ->names('api.events');
+    ->names('api.events')
+    // 60 requests per minute from each IP address (see AppServiceProvider).
+    ->middleware('throttle:api');

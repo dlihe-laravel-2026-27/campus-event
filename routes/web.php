@@ -15,12 +15,13 @@ Route::get('/about', [PageController::class, 'about'])->name('about');
 // Only for visitors who are NOT logged in. A logged-in user is sent away from these pages.
 Route::middleware('guest')->group(function () {
     Route::get('/register', [RegisterController::class, 'create'])->name('register');
-    Route::post('/register', [RegisterController::class, 'store']);
+    // throttle:register and throttle:login are named rate limiters, set up in AppServiceProvider.
+    Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:register');
 
     // The auth middleware sends guests to the route named "login", so this name matters.
     Route::get('/login', [LoginController::class, 'create'])->name('login');
-    // throttle:5,1 allows 5 login attempts per minute, which slows down password guessing.
-    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:5,1');
+    // 5 attempts per minute for each email, which slows down password guessing.
+    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:login');
 });
 
 // Only for logged-in users. Guests are sent to the login page.
