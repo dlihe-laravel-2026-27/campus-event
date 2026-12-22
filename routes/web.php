@@ -2,18 +2,40 @@
 
 use App\Http\Controllers\ClubController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\RegistrationController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PageController::class, 'home'])->name('home');
 Route::get('/about', [PageController::class, 'about'])->name('about');
 
-// One line creates all 7 routes: events.index, create, store, show, edit, update and destroy.
-Route::resource('events', EventController::class);
-Route::resource('clubs', ClubController::class);
+// Only for visitors who are NOT logged in. A logged-in user is sent away from these pages.
+Route::middleware('guest')->group(function () {
+    Route::get('/register', [RegisterController::class, 'create'])->name('register');
+    Route::post('/register', [RegisterController::class, 'store']);
 
-Route::get('/my-events', [RegistrationController::class, 'index'])->name('registrations.index');
-// Same URL, different methods: POST registers, DELETE cancels.
-Route::post('/events/{event}/registration', [RegistrationController::class, 'store'])->name('registrations.store');
-Route::delete('/events/{event}/registration', [RegistrationController::class, 'destroy'])->name('registrations.destroy');
+    // The auth middleware sends guests to the route named "login", so this name matters.
+    Route::get('/login', [LoginController::class, 'create'])->name('login');
+    // throttle:5,1 allows 5 login attempts per minute, which slows down password guessing.
+    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:5,1');
+});
+
+// Only for logged-in users. Guests are sent to the login page.
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+
+    // These must come BEFORE the public events routes below. Otherwise /events/create
+    // would match /events/{event} first, and Laravel would look for an event with the id "create".
+    Route::resource('events', EventController::class)->except(['index', 'show']);
+    Route::resource('clubs', ClubController::class);
+
+    Route::get('/my-events', [RegistrationController::class, 'index'])->name('registrations.index');
+    // Same URL, different methods: POST registers, DELETE cancels.
+    Route::post('/events/{event}/registration', [RegistrationController::class, 'store'])->name('registrations.store');
+    Route::delete('/events/{event}/registration', [RegistrationController::class, 'destroy'])->name('registrations.destroy');
+});
+
+// Everyone, guests included, can browse events.
+Route::resource('events', EventController::class)->only(['index', 'show']);

@@ -14,13 +14,21 @@ class DatabaseSeeder extends Seeder
 
     /**
      * Seed the application's database.
+     * Every seeded user's password is "password" (set in UserFactory).
      */
     public function run(): void
     {
-        // One organizer who owns every seeded event. The role column comes in M5.
+        // Factories may set role even though it isn't in $fillable: they are code we trust, not a form.
+        User::factory()->create([
+            'name' => 'Ada Admin',
+            'email' => 'admin@example.com',
+            'role' => 'admin',
+        ]);
+
         $organizer = User::factory()->create([
             'name' => 'Olivia Organizer',
             'email' => 'organizer@example.com',
+            'role' => 'organizer',
         ]);
 
         $clubs = collect([
@@ -35,7 +43,7 @@ class DatabaseSeeder extends Seeder
             'club_id' => fn () => $clubs->random()->id,
         ]);
 
-        // The student we act as until M5 adds login. Registered for 2 events, so "My events" isn't empty.
+        // A student to log in as. Registered for 2 events, so "My events" isn't empty.
         $student = User::factory()->create([
             'name' => 'Sam Student',
             'email' => 'student@example.com',

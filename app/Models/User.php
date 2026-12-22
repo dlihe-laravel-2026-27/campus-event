@@ -15,6 +15,8 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    // 'role' is NOT in this list on purpose. Even if someone adds a role field to the
+    // registration form in their browser, User::create() ignores it.
     protected $fillable = [
         'name',
         'email',

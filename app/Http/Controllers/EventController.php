@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\EventRequest;
 use App\Models\Club;
 use App\Models\Event;
-use App\Models\User;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class EventController extends Controller
@@ -36,9 +36,8 @@ class EventController extends Controller
     {
         $data = $request->validated();
 
-        // TEMPORARY until M5: there is no login yet, so every event belongs to the seeded organizer.
-        // M5 replaces this line with: $data['user_id'] = auth()->id();
-        $data['user_id'] = User::where('email', 'organizer@example.com')->firstOrFail()->id;
+        // The logged-in user is the organizer. It is set here, never taken from the form.
+        $data['user_id'] = Auth::id();
 
         $event = Event::create($data);
 
@@ -56,7 +55,8 @@ class EventController extends Controller
 
         return view('events.show', [
             'event' => $event,
-            'isRegistered' => $event->attendees()->where('user_id', $this->currentStudent()->id)->exists(),
+            // Guests are never registered. Auth::check() is true only when someone is logged in.
+            'isRegistered' => Auth::check() && $event->attendees()->where('user_id', Auth::id())->exists(),
         ]);
     }
 

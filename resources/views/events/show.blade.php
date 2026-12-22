@@ -26,36 +26,43 @@
 
                     <p class="card-text">{{ $event->description }}</p>
 
-                    {{-- Registration. TEMPORARY until M5: we act as the seeded student. --}}
                     <div class="mb-3">
-                        @if ($isRegistered)
-                            <form action="{{ route('registrations.destroy', $event) }}" method="POST">
+                        {{-- @guest shows its content only to visitors who are not logged in. --}}
+                        @guest
+                            <a href="{{ route('login') }}" class="btn btn-success">Log in to register</a>
+                        @else
+                            @if ($isRegistered)
+                                <form action="{{ route('registrations.destroy', $event) }}" method="POST">
+                                    @csrf
+                                    @method('DELETE')
+                                    <span class="badge bg-success me-2">You are registered</span>
+                                    <button type="submit" class="btn btn-outline-secondary btn-sm">Cancel registration</button>
+                                </form>
+                            @elseif ($event->capacity && $event->attendees_count >= $event->capacity)
+                                <button type="button" class="btn btn-secondary" disabled>Event full</button>
+                            @else
+                                <form action="{{ route('registrations.store', $event) }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="btn btn-success">Register</button>
+                                </form>
+                            @endif
+                        @endguest
+                    </div>
+
+                    {{-- @auth shows its content only to logged-in users. M6 narrows this to the organizer and admins. --}}
+                    @auth
+                        <div class="d-flex gap-2 border-top pt-3">
+                            <a href="{{ route('events.edit', $event) }}" class="btn btn-primary">Edit</a>
+
+                            {{-- A link can only send GET, so deleting needs a small form. --}}
+                            <form action="{{ route('events.destroy', $event) }}" method="POST"
+                                  onsubmit="return confirm('Delete this event? This cannot be undone.')">
                                 @csrf
                                 @method('DELETE')
-                                <span class="badge bg-success me-2">You are registered</span>
-                                <button type="submit" class="btn btn-outline-secondary btn-sm">Cancel registration</button>
+                                <button type="submit" class="btn btn-outline-danger">Delete</button>
                             </form>
-                        @elseif ($event->capacity && $event->attendees_count >= $event->capacity)
-                            <button type="button" class="btn btn-secondary" disabled>Event full</button>
-                        @else
-                            <form action="{{ route('registrations.store', $event) }}" method="POST">
-                                @csrf
-                                <button type="submit" class="btn btn-success">Register</button>
-                            </form>
-                        @endif
-                    </div>
-
-                    <div class="d-flex gap-2 border-top pt-3">
-                        <a href="{{ route('events.edit', $event) }}" class="btn btn-primary">Edit</a>
-
-                        {{-- A link can only send GET, so deleting needs a small form. --}}
-                        <form action="{{ route('events.destroy', $event) }}" method="POST"
-                              onsubmit="return confirm('Delete this event? This cannot be undone.')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="btn btn-outline-danger">Delete</button>
-                        </form>
-                    </div>
+                        </div>
+                    @endauth
                 </div>
             </div>
         </div>

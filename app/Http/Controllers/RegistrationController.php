@@ -4,14 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\Event;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class RegistrationController extends Controller
 {
-    // "My events": the events the current student registered for.
+    // "My events": the events the logged-in user registered for.
     public function index(): View
     {
-        $events = $this->currentStudent()
+        $events = Auth::user()
             ->registeredEvents()
             ->with('club') // the page shows each event's club, so load them all in one query
             ->orderBy('starts_at')
@@ -22,9 +23,7 @@ class RegistrationController extends Controller
 
     public function store(Event $event): RedirectResponse
     {
-        $student = $this->currentStudent();
-
-        if ($event->attendees()->where('user_id', $student->id)->exists()) {
+        if ($event->attendees()->where('user_id', Auth::id())->exists()) {
             return back()->with('error', 'You are already registered for this event.');
         }
 
@@ -33,7 +32,7 @@ class RegistrationController extends Controller
         }
 
         // attach() adds a row to the event_user table.
-        $event->attendees()->attach($student->id);
+        $event->attendees()->attach(Auth::id());
 
         return back()->with('success', 'You are registered. See you there!');
     }
@@ -41,7 +40,7 @@ class RegistrationController extends Controller
     public function destroy(Event $event): RedirectResponse
     {
         // detach() removes the row from event_user. If there is no row, it does nothing.
-        $event->attendees()->detach($this->currentStudent()->id);
+        $event->attendees()->detach(Auth::id());
 
         return back()->with('success', 'Your registration is cancelled.');
     }

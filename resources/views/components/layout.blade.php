@@ -33,15 +33,38 @@
                         {{-- events.* matches every events page: events.index, events.create, ... --}}
                         <a class="nav-link {{ request()->routeIs('events.*') ? 'active' : '' }}" href="{{ route('events.index') }}">Events</a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('registrations.index') ? 'active' : '' }}" href="{{ route('registrations.index') }}">My events</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('clubs.*') ? 'active' : '' }}" href="{{ route('clubs.index') }}">Clubs</a>
-                    </li>
+                    @auth
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('registrations.index') ? 'active' : '' }}" href="{{ route('registrations.index') }}">My events</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('clubs.*') ? 'active' : '' }}" href="{{ route('clubs.index') }}">Clubs</a>
+                        </li>
+                    @endauth
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('about') ? 'active' : '' }}" href="{{ route('about') }}">About</a>
                     </li>
+
+                    {{-- Visitors see Log in and Register; logged-in users see their name and Log out. --}}
+                    @guest
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('login') ? 'active' : '' }}" href="{{ route('login') }}">Log in</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('register') ? 'active' : '' }}" href="{{ route('register') }}">Register</a>
+                        </li>
+                    @else
+                        <li class="nav-item">
+                            <span class="navbar-text ms-lg-3 me-2">{{ Auth::user()->name }}</span>
+                        </li>
+                        <li class="nav-item">
+                            {{-- Logging out changes data (it ends the session), so it is a POST form, not a link. --}}
+                            <form action="{{ route('logout') }}" method="POST">
+                                @csrf
+                                <button type="submit" class="btn btn-outline-light btn-sm mt-1">Log out</button>
+                            </form>
+                        </li>
+                    @endguest
                 </ul>
             </div>
         </div>
