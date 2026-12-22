@@ -10,7 +10,7 @@
                     <img src="{{ asset('storage/' . $event->poster_path) }}" alt="Poster for {{ $event->title }}" class="card-img-top">
                 @endif
                 <div class="card-body">
-                    <span class="badge bg-secondary mb-2">{{ $event->club->name }}</span>
+                    <span class="badge text-bg-warning mb-2">{{ $event->club->name }}</span>
                     <h1 class="card-title h3">{{ $event->title }}</h1>
 
                     <p class="card-text mb-1"><strong>When:</strong> {{ $event->starts_at->format('D j M Y, g:i A') }}</p>

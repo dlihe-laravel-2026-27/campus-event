@@ -10,12 +10,20 @@
     {{-- Bootstrap CSS from the CDN. "integrity" makes the browser refuse the file if it was tampered with. --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
           integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    {{-- Our colours (public/css/theme.css). It must come after Bootstrap so it can change Bootstrap's colours. --}}
+    <link href="{{ asset('css/theme.css') }}" rel="stylesheet">
 </head>
 <body class="d-flex flex-column min-vh-100">
 
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
         <div class="container">
-            <a class="navbar-brand" href="{{ route('home') }}">Campus Events</a>
+            {{-- d-flex and align-items-center put the logo and the name side by side, centred on one line.
+                 width and height reserve the space before the image loads, so the navbar doesn't jump. --}}
+            <a class="navbar-brand d-flex align-items-center" href="{{ route('home') }}">
+                <img src="{{ asset('images/logo.jpg') }}" alt="Dalai Lama Institute for Higher Education logo"
+                     width="40" height="40" class="rounded-circle me-2">
+                Campus Events
+            </a>
 
             {{-- On small screens the links fold into this "hamburger" button. --}}
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
