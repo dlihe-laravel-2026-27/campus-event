@@ -63,7 +63,8 @@
                         </li>
                     @else
                         <li class="nav-item">
-                            <span class="navbar-text ms-lg-3 me-2">{{ Auth::user()->name }}</span>
+                            {{-- The user's name opens their profile page. --}}
+                            <a class="nav-link ms-lg-3 {{ request()->routeIs('profile.*') ? 'active' : '' }}" href="{{ route('profile.edit') }}">{{ Auth::user()->name }}</a>
                         </li>
                         <li class="nav-item">
                             {{-- Logging out changes data (it ends the session), so it is a POST form, not a link. --}}
