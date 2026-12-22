@@ -1,7 +1,7 @@
 # M3 CRUD and validation
 
 - **Day 4 (tag `day-04`):** create, show, edit and delete events, with validation and flash messages.
-- **Day 5 (tag `day-05`):** clubs CRUD, the students' mini-project. *(Built later.)*
+- **Day 5 (tag `day-05`):** clubs CRUD, the students' mini-project.
 
 "CRUD" means **C**reate, **R**ead, **U**pdate, **D**elete: the four things almost every web app does with its data.
 
@@ -257,3 +257,171 @@ The capacity field must be at least 1.
 ### Exercise
 
 The create and edit forms repeat almost all of their fields. Move the shared fields into `resources/views/events/_form.blade.php` and use `@include('events._form')` in both. Hint: in `create()`, pass `'event' => new Event()` so the partial can always use `$event->title`. What do you need to do about `$event->starts_at->format(...)` when `starts_at` is empty?
+
+---
+
+## Day 5: clubs CRUD (mini-project)
+
+Students build this themselves, using day 4 as their guide. The structure is the same: resource route, controller, Form Request, and four views. The notes below cover only **what's new**. Compare `ClubController` with `EventController` side by side in class.
+
+### Concepts covered
+
+- **Route model binding by slug** (`getRouteKeyName()`): `/clubs/robotics-club` instead of `/clubs/1`.
+- **Unique validation that ignores the current record**: `Rule::unique(...)->ignore(...)`.
+- **`prepareForValidation()`**: change the request data before the rules run.
+- **Custom error messages** with `messages()`.
+- **`withCount()`**: count related rows without loading them.
+- **Cascading delete**: deleting a club deletes its events (set up in the M2 migration).
+
+### Walkthrough (teaching order)
+
+#### 1. `routes/web.php`
+
+```php
+Route::resource('clubs', ClubController::class);
+```
+
+Seven more routes: `clubs.index`, `clubs.create`, and so on.
+
+#### 2. `app/Models/Club.php`: URLs by slug
+
+```php
+public function getRouteKeyName(): string
+{
+    return 'slug';
+}
+```
+
+- Now `route('clubs.show', $club)` builds `/clubs/robotics-club`, and route model binding looks the club up **by slug**.
+- `/clubs/1` now gives a 404, because there's no club with the slug "1".
+- This is why the `clubs` table has a unique `slug` column. Readable URLs are nicer to share, and they tell visitors where they are.
+
+#### 3. `app/Http/Requests/ClubRequest.php`
+
+Three new ideas in one file.
+
+**a) Making the slug before validation**
+
+```php
+protected function prepareForValidation(): void
+{
+    $this->merge(['slug' => Str::slug((string) $this->input('name'))]);
+}
+```
+
+The form only has a name. `prepareForValidation()` runs first and adds a `slug` to the request, as if the user had sent it, so we can validate it like any other field. `Str::slug('Chess Club')` gives `chess-club`.
+
+**b) Unique, but not against yourself**
+
+```php
+'slug' => ['required', Rule::unique('clubs', 'slug')->ignore($this->route('club'))],
+```
+
+- `Rule::unique('clubs', 'slug')`: no other row in `clubs` may have this slug.
+- **Why check the slug and not the name?** "Music Club" and "Music-Club" are different names, but both become `music-club`. Checking the name would let the second one through, and the database's unique index would then crash the page.
+- **Why `ignore()`?** When you edit "Chess Club" and save without changing the name, its slug is still `chess-club`. Without `ignore()`, Laravel finds that slug in the table (the club itself!) and says it's taken. `$this->route('club')` is the club from the URL; on the create form there is none, so nothing is ignored.
+- `required` catches names like `!!!`, which have no letters or numbers and give an empty slug.
+
+**c) Friendlier messages**
+
+```php
+public function messages(): array
+{
+    return [
+        'slug.required' => 'The name must contain at least one letter or number.',
+        'slug.unique' => 'There is already a club with this name.',
+    ];
+}
+```
+
+The user never sees a "slug" field, so "The slug has already been taken." would be confusing. The key is `field.rule`.
+
+Because the error belongs to `slug` and not `name`, `<x-input name="name">` won't show it. The forms show it themselves, right under the name:
+
+```blade
+@error('slug')
+    <div class="alert alert-danger py-2">{{ $message }}</div>
+@enderror
+```
+
+#### 4. `app/Http/Controllers/ClubController.php`
+
+Almost a copy of `EventController`. The differences:
+
+- `index()` uses `Club::withCount('events')`. Each club gets an `events_count` value, counted by the database in the same query. No events are loaded.
+- `store()` and `update()` are one line each, because `validated()` already includes the slug.
+- `show()` passes the club's events: `$club->events()->orderBy('starts_at')->get()`. With brackets, `events()` is a query we can add `orderBy` to.
+- `destroy()` just deletes. The `cascadeOnDelete()` in the events migration removes the club's events too.
+- No temporary user is needed: clubs don't belong to anyone.
+
+#### 5. `resources/views/clubs/index.blade.php`: a table
+
+A table suits clubs better than cards: short rows, same columns.
+
+**New Bootstrap classes:**
+
+| Class | What it does |
+|---|---|
+| `table` | Basic table styling: padding, lines between rows |
+| `table-striped` | Every other row is lightly shaded, so rows are easy to follow |
+| `align-middle` | Centres cell content vertically |
+| `text-end` | Right-aligns text. Numbers read better right-aligned |
+
+`colspan="3"` (plain HTML) makes the "no clubs yet" cell stretch across all three columns.
+
+#### 6. `resources/views/clubs/show.blade.php`
+
+- `{{ $club->description ?: 'No description yet.' }}`: `?:` uses the right side when the left is empty, including an empty string. `??` would only catch `null`.
+- The delete confirmation tells the admin how many events go with it: `Delete this club and its 7 event(s)?`
+- The club's events are a **list group**:
+
+| Class | What it does |
+|---|---|
+| `list-group` | A bordered list |
+| `list-group-item` | One row of the list |
+| `list-group-item-action` | Makes a row look clickable, with a grey hover |
+| `h4` | Heading size 4 on any element |
+
+#### 7. `clubs/create.blade.php` and `clubs/edit.blade.php`
+
+The same pattern as the event forms. The description is optional, so it has no `required`.
+
+**New Bootstrap classes:** `alert-danger` (a red alert, for the slug error) and `py-2` (less padding than a normal alert, so it fits under a field).
+
+#### 8. `components/layout.blade.php`
+
+A **Clubs** link in the navbar, highlighted on every `clubs.*` page. Everyone sees it for now. M6 hides it from everyone except admins, and blocks the pages too.
+
+### Common student mistakes
+
+| Mistake | What they see |
+|---|---|
+| Forgot `->ignore(...)` | Editing a club without changing its name says "There is already a club with this name." |
+| Forgot `use Illuminate\Validation\Rule;` | `Class "App\Http\Requests\Rule" not found` |
+| Checked uniqueness on `name` instead of `slug` | "Music-Club" next to "Music Club" crashes with `SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'music-club' for key 'clubs.clubs_slug_unique'` |
+| Visiting `/clubs/1` after adding `getRouteKeyName()` | `404 Not Found`. Use `route('clubs.show', $club)`, never build the URL by hand |
+| `{{ $club->events_count }}` without `withCount('events')` | No error, the column is just empty |
+| `$club->events->count()` in the index loop | Works, but loads every event of every club: one query per club (N+1). Use `withCount` |
+| `slug` missing from `$fillable` | Laravel silently drops it: `SQLSTATE[HY000]: General error: 1364 Field 'slug' doesn't have a default value` |
+| Showing `@error('name')` only | The duplicate-name message never appears, because it belongs to `slug` |
+
+### Questions students might ask
+
+1. **Why not let the admin type the slug?**
+   They could, but it's one more thing to get wrong (spaces, capitals, typos). Making it from the name is simpler, and validation still protects it.
+
+2. **What happens to old links when a club is renamed?**
+   The slug changes, so the old URL gives a 404. For a small campus app that's acceptable. Bigger sites keep the slug fixed, or redirect old slugs.
+
+3. **Why does deleting a club delete its events? Isn't that dangerous?**
+   Yes, which is why the confirmation says how many events go with it. The alternative, `restrictOnDelete()` in the migration, would make the database refuse to delete a club that still has events.
+
+4. **What's the difference between `withCount('events')` and `$club->events->count()`?**
+   `withCount` asks the database to count, in the same query as the clubs. `$club->events->count()` loads every event into PHP and then counts them, one query per club.
+
+5. **Why is there no `user_id` on clubs?**
+   Clubs aren't owned by one person in our data model. In M6, only admins will be able to manage them.
+
+### Exercise
+
+On each event's details page, make the club badge a link to that club's page. Then, on the clubs list, add a fourth column, **Next event**, showing the date of the club's soonest upcoming event, or "None". Hint: try it with a relationship in the view first, count the queries in the Laravel log or with `DB::enableQueryLog()`, and then think about how to avoid one query per club.

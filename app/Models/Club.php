@@ -18,6 +18,12 @@ class Club extends Model
         'description',
     ];
 
+    // Route model binding finds clubs by slug, so URLs read /clubs/robotics-club instead of /clubs/1.
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
     public function events(): HasMany
     {
         return $this->hasMany(Event::class);
