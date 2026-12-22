@@ -1,9 +1,10 @@
 <x-layout title="Events | Campus Events">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="mb-0">Upcoming events</h1>
-        @auth
+        {{-- @can asks EventPolicy::create(). Guests and students don't see the button. --}}
+        @can('create', App\Models\Event::class)
             <a href="{{ route('events.create') }}" class="btn btn-primary">Create event</a>
-        @endauth
+        @endcan
     </div>
 
     <div class="row">

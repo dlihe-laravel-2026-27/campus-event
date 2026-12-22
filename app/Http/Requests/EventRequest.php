@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Event;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -12,8 +13,16 @@ class EventRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        // Everyone may send this form for now. M6 decides who may create and edit events.
-        return true;
+        // This one request is used for both forms. When editing, the URL holds the event
+        // (/events/5), and route('event') returns it. When creating, there is no event yet.
+        $event = $this->route('event');
+
+        if ($event === null) {
+            return $this->user()->can('create', Event::class);
+        }
+
+        // Returning false stops the request with 403 Forbidden, before any validation runs.
+        return $this->user()->can('update', $event);
     }
 
     /**

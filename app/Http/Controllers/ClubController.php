@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ClubRequest;
 use App\Models\Club;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class ClubController extends Controller
@@ -21,6 +22,9 @@ class ClubController extends Controller
 
     public function create(): View
     {
+        // ClubPolicy::create() allows admins only. Everyone else gets 403 Forbidden.
+        Gate::authorize('create', Club::class);
+
         return view('clubs.create');
     }
 
@@ -44,6 +48,8 @@ class ClubController extends Controller
 
     public function edit(Club $club): View
     {
+        Gate::authorize('update', $club);
+
         return view('clubs.edit', ['club' => $club]);
     }
 
@@ -59,6 +65,8 @@ class ClubController extends Controller
 
     public function destroy(Club $club): RedirectResponse
     {
+        Gate::authorize('delete', $club);
+
         // The events table uses cascadeOnDelete(), so the club's events are deleted with it.
         $club->delete();
 

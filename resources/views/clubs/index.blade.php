@@ -1,7 +1,9 @@
 <x-layout title="Clubs | Campus Events">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="mb-0">Clubs</h1>
-        <a href="{{ route('clubs.create') }}" class="btn btn-primary">Create club</a>
+        @can('create', App\Models\Club::class)
+            <a href="{{ route('clubs.create') }}" class="btn btn-primary">Create club</a>
+        @endcan
     </div>
 
     <table class="table table-striped align-middle">

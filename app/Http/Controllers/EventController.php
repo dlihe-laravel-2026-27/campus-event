@@ -7,6 +7,7 @@ use App\Models\Club;
 use App\Models\Event;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class EventController extends Controller
@@ -25,12 +26,16 @@ class EventController extends Controller
 
     public function create(): View
     {
+        // Asks EventPolicy::create(). If it returns false, Laravel stops here with 403 Forbidden.
+        // Event::class is passed because there is no event yet, only the kind of thing to create.
+        Gate::authorize('create', Event::class);
+
         return view('events.create', [
             'clubs' => Club::orderBy('name')->get(),
         ]);
     }
 
-    // EventRequest checks the form before this method runs. If anything is wrong,
+    // EventRequest checks who may send the form, then checks the form, before this method runs. If anything is wrong,
     // Laravel sends the user back to the form with the errors and what they typed.
     public function store(EventRequest $request): RedirectResponse
     {
@@ -62,6 +67,10 @@ class EventController extends Controller
 
     public function edit(Event $event): View
     {
+        // Asks EventPolicy::update() about this event. Hiding the Edit button is not enough:
+        // anyone can still type /events/5/edit into the address bar.
+        Gate::authorize('update', $event);
+
         return view('events.edit', [
             'event' => $event,
             'clubs' => Club::orderBy('name')->get(),
@@ -79,6 +88,8 @@ class EventController extends Controller
 
     public function destroy(Event $event): RedirectResponse
     {
+        Gate::authorize('delete', $event);
+
         $event->delete();
 
         return redirect()

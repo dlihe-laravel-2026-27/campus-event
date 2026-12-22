@@ -9,16 +9,18 @@
                     {{-- ?: shows the text on the right when the description is empty or null. --}}
                     <p class="card-text">{{ $club->description ?: 'No description yet.' }}</p>
 
-                    <div class="d-flex gap-2">
-                        <a href="{{ route('clubs.edit', $club) }}" class="btn btn-primary">Edit</a>
+                    @can('update', $club)
+                        <div class="d-flex gap-2">
+                            <a href="{{ route('clubs.edit', $club) }}" class="btn btn-primary">Edit</a>
 
-                        <form action="{{ route('clubs.destroy', $club) }}" method="POST"
-                              onsubmit="return confirm('Delete this club and its {{ $events->count() }} event(s)? This cannot be undone.')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="btn btn-outline-danger">Delete</button>
-                        </form>
-                    </div>
+                            <form action="{{ route('clubs.destroy', $club) }}" method="POST"
+                                  onsubmit="return confirm('Delete this club and its {{ $events->count() }} event(s)? This cannot be undone.')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-outline-danger">Delete</button>
+                            </form>
+                        </div>
+                    @endcan
                 </div>
             </div>
 

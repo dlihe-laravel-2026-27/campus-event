@@ -49,8 +49,9 @@
                         @endguest
                     </div>
 
-                    {{-- @auth shows its content only to logged-in users. M6 narrows this to the organizer and admins. --}}
-                    @auth
+                    {{-- Only this event's organizer and admins see these buttons (EventPolicy::update).
+                         Hiding them is only for looks: the controller checks again and answers 403. --}}
+                    @can('update', $event)
                         <div class="d-flex gap-2 border-top pt-3">
                             <a href="{{ route('events.edit', $event) }}" class="btn btn-primary">Edit</a>
 
@@ -62,7 +63,7 @@
                                 <button type="submit" class="btn btn-outline-danger">Delete</button>
                             </form>
                         </div>
-                    @endauth
+                    @endcan
                 </div>
             </div>
         </div>

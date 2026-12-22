@@ -37,11 +37,21 @@ class DatabaseSeeder extends Seeder
             Club::create(['name' => 'Debate Society', 'slug' => 'debate-society', 'description' => 'Weekly debates on current topics.']),
         ]);
 
-        // 20 events by our organizer. The fn () runs once per event, so each one gets a random club.
-        $events = Event::factory()->count(20)->create([
+        // A second organizer, so we can check that organizers edit only their own events.
+        $otherOrganizer = User::factory()->create([
+            'name' => 'Omar Organizer',
+            'email' => 'organizer2@example.com',
+            'role' => 'organizer',
+        ]);
+
+        // 15 events by Olivia and 5 by Omar. The fn () runs once per event, so each one gets a random club.
+        $events = Event::factory()->count(15)->create([
             'user_id' => $organizer->id,
             'club_id' => fn () => $clubs->random()->id,
-        ]);
+        ])->merge(Event::factory()->count(5)->create([
+            'user_id' => $otherOrganizer->id,
+            'club_id' => fn () => $clubs->random()->id,
+        ]));
 
         // A student to log in as. Registered for 2 events, so "My events" isn't empty.
         $student = User::factory()->create([

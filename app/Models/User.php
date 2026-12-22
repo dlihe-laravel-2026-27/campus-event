@@ -42,6 +42,17 @@ class User extends Authenticatable
         ];
     }
 
+    // Small helpers, so policies and views read like English: $user->isAdmin().
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function isOrganizer(): bool
+    {
+        return $this->role === 'organizer';
+    }
+
     // The events this user created as an organizer.
     public function organizedEvents(): HasMany
     {

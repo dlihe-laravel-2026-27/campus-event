@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Club;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
@@ -14,8 +15,14 @@ class ClubRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        // Everyone may send this form for now. M6 makes clubs admin-only.
-        return true;
+        // The same pattern as EventRequest: a club in the URL means we are editing it.
+        $club = $this->route('club');
+
+        if ($club === null) {
+            return $this->user()->can('create', Club::class);
+        }
+
+        return $this->user()->can('update', $club);
     }
 
     /**
