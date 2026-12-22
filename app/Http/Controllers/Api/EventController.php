@@ -16,7 +16,8 @@ class EventController extends Controller
     {
         // The same query as the website. with('club') matters even more here:
         // EventResource reads $this->club->name for every event.
-        $events = Event::with('club')
+        $events = Event::upcoming()
+            ->with('club')
             ->withCount('attendees')
             ->orderBy('starts_at')
             ->paginate(10);

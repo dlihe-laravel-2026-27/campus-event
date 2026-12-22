@@ -22,3 +22,17 @@ test('the events list shows a message when there are no events', function () {
         ->assertOk()
         ->assertSee('There are no upcoming events yet.');
 });
+
+test('past events are not shown', function () {
+    Event::factory()->create(['title' => 'Last week\'s talk', 'starts_at' => now()->subWeek()]);
+    Event::factory()->create(['title' => 'Next week\'s talk', 'starts_at' => now()->addWeek()]);
+
+    $this->get('/events')
+        ->assertSee('Next week&#039;s talk', false)
+        ->assertDontSee('Last week&#039;s talk', false);
+
+    // The API uses the same scope.
+    $this->getJson('/api/events')
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.title', 'Next week\'s talk');
+});

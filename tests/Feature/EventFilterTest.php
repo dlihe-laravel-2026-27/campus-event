@@ -16,12 +16,15 @@ test('the events list can be filtered by club', function () {
 });
 
 test('the events list can be filtered by date', function () {
-    Event::factory()->create(['title' => 'Morning talk', 'starts_at' => '2027-03-10 09:00']);
-    Event::factory()->create(['title' => 'Evening talk', 'starts_at' => '2027-03-10 18:30']);
-    Event::factory()->create(['title' => 'Next day talk', 'starts_at' => '2027-03-11 09:00']);
+    // Dates are counted from today, so the test keeps working next year, when 2027 is in the past.
+    $day = now()->addMonth()->format('Y-m-d');
+    $nextDay = now()->addMonth()->addDay()->format('Y-m-d');
+    Event::factory()->create(['title' => 'Morning talk', 'starts_at' => "$day 09:00"]);
+    Event::factory()->create(['title' => 'Evening talk', 'starts_at' => "$day 18:30"]);
+    Event::factory()->create(['title' => 'Next day talk', 'starts_at' => "$nextDay 09:00"]);
 
     // Both events on the 10th match, whatever their time.
-    $this->get('/events?date=2027-03-10')
+    $this->get("/events?date=$day")
         ->assertOk()
         ->assertSee('Morning talk')
         ->assertSee('Evening talk')
@@ -29,21 +32,25 @@ test('the events list can be filtered by date', function () {
 });
 
 test('club and date filters work together', function () {
+    $day = now()->addMonth()->format('Y-m-d');
+    $nextDay = now()->addMonth()->addDay()->format('Y-m-d');
     $club = Club::factory()->create();
-    Event::factory()->create(['club_id' => $club->id, 'title' => 'Right club, right day', 'starts_at' => '2027-03-10 09:00']);
-    Event::factory()->create(['club_id' => $club->id, 'title' => 'Right club, wrong day', 'starts_at' => '2027-03-11 09:00']);
-    Event::factory()->create(['title' => 'Wrong club, right day', 'starts_at' => '2027-03-10 09:00']);
+    Event::factory()->create(['club_id' => $club->id, 'title' => 'Right club, right day', 'starts_at' => "$day 09:00"]);
+    Event::factory()->create(['club_id' => $club->id, 'title' => 'Right club, wrong day', 'starts_at' => "$nextDay 09:00"]);
+    Event::factory()->create(['title' => 'Wrong club, right day', 'starts_at' => "$day 09:00"]);
 
-    $this->get('/events?club='.$club->id.'&date=2027-03-10')
+    $this->get('/events?club='.$club->id."&date=$day")
         ->assertSee('Right club, right day')
         ->assertDontSee('Right club, wrong day')
         ->assertDontSee('Wrong club, right day');
 });
 
 test('a filter with no matches shows its own message', function () {
-    Event::factory()->create(['starts_at' => '2027-03-10 09:00']);
+    $day = now()->addMonth()->format('Y-m-d');
+    $otherDay = now()->addMonths(2)->format('Y-m-d');
+    Event::factory()->create(['starts_at' => "$day 09:00"]);
 
-    $this->get('/events?date=2027-12-25')
+    $this->get("/events?date=$otherDay")
         ->assertOk()
         ->assertSee('No events match these filters.');
 });

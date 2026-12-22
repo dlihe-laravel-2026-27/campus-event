@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use Database\Factories\EventFactory;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Event extends Model
 {
-    /** @use HasFactory<\Database\Factories\EventFactory> */
+    /** @use HasFactory<EventFactory> */
     use HasFactory;
 
     protected $fillable = [
@@ -29,6 +32,14 @@ class Event extends Model
             // Turns starts_at into a date object, so we can call ->format() on it.
             'starts_at' => 'datetime',
         ];
+    }
+
+    // A query scope: a named piece of a query we can reuse. Event::upcoming() gives
+    // only events that haven't started yet, instead of repeating this where() everywhere.
+    #[Scope]
+    protected function upcoming(Builder $query): void
+    {
+        $query->where('starts_at', '>=', now());
     }
 
     public function club(): BelongsTo

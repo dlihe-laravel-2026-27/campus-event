@@ -21,7 +21,8 @@ class EventController extends Controller
         // with('club') loads every event's club in one extra query, instead of one query per event.
         // withCount('attendees') adds attendees_count to each event, counted in the same query.
         // when() adds its part of the query only if the first argument is true, here: if that filter was filled in.
-        $events = Event::with('club')
+        $events = Event::upcoming() // past events are not shown (see the scope in the Event model)
+            ->with('club')
             ->withCount('attendees')
             ->when($request->filled('club'), function ($query) use ($request) {
                 $query->where('club_id', $request->input('club'));
