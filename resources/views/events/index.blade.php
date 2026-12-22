@@ -12,6 +12,9 @@
         @forelse ($events as $event)
             <div class="col-md-4 mb-4">
                 <div class="card h-100">
+                    @if ($event->poster_path)
+                        <img src="{{ asset('storage/' . $event->poster_path) }}" alt="Poster for {{ $event->title }}" class="card-img-top">
+                    @endif
                     <div class="card-body">
                         <span class="badge bg-secondary mb-2">{{ $event->club->name }}</span>
                         <h5 class="card-title">

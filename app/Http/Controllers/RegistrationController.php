@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\RegistrationConfirmed;
 use App\Models\Event;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
 
 class RegistrationController extends Controller
@@ -34,7 +36,11 @@ class RegistrationController extends Controller
         // attach() adds a row to the event_user table.
         $event->attendees()->attach(Auth::id());
 
-        return back()->with('success', 'You are registered. See you there!');
+        // RegistrationConfirmed implements ShouldQueue, so this only adds a row to the jobs table.
+        // The page doesn't wait for the email; the queue worker sends it a moment later.
+        Mail::to(Auth::user())->send(new RegistrationConfirmed(Auth::user(), $event));
+
+        return back()->with('success', 'You are registered. A confirmation email is on its way.');
     }
 
     public function destroy(Event $event): RedirectResponse

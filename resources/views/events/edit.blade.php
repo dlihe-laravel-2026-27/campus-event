@@ -5,7 +5,8 @@
         <div class="col-md-8">
             <div class="card">
                 <div class="card-body">
-                    <form action="{{ route('events.update', $event) }}" method="POST">
+                    {{-- enctype="multipart/form-data" is needed to send a file. Without it, only the file's name is sent. --}}
+                    <form action="{{ route('events.update', $event) }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         {{-- HTML forms can only send GET or POST. This hidden field tells Laravel to treat it as PUT. --}}
                         @method('PUT')
@@ -38,6 +39,14 @@
                         {{-- A datetime-local input needs the date in exactly this shape: 2027-01-15T10:00 --}}
                         <x-input name="starts_at" label="Starts at" type="datetime-local" :value="$event->starts_at->format('Y-m-d\TH:i')" required />
                         <x-input name="capacity" label="Capacity" type="number" min="1" :value="$event->capacity" placeholder="Leave empty for unlimited" />
+
+                        @if ($event->poster_path)
+                            <div class="mb-2">
+                                <p class="form-label mb-1">Current poster</p>
+                                <img src="{{ asset('storage/' . $event->poster_path) }}" alt="Poster for {{ $event->title }}" class="img-thumbnail w-25">
+                            </div>
+                        @endif
+                        <x-input name="poster" label="{{ $event->poster_path ? 'Replace poster' : 'Poster' }} (optional, image up to 2 MB)" type="file" accept="image/*" />
 
                         <button type="submit" class="btn btn-primary">Save changes</button>
                         <a href="{{ route('events.show', $event) }}" class="btn btn-link">Cancel</a>

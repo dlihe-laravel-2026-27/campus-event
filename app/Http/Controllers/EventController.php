@@ -8,6 +8,7 @@ use App\Models\Event;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class EventController extends Controller
@@ -39,10 +40,17 @@ class EventController extends Controller
     // Laravel sends the user back to the form with the errors and what they typed.
     public function store(EventRequest $request): RedirectResponse
     {
-        $data = $request->validated();
+        // Everything except the file itself: the database stores the file's path, not the file.
+        $data = $request->safe()->except('poster');
 
         // The logged-in user is the organizer. It is set here, never taken from the form.
         $data['user_id'] = Auth::id();
+
+        if ($request->hasFile('poster')) {
+            // Saves the file in storage/app/public/posters with a random name,
+            // and returns its path, such as "posters/aB3dE5....jpg".
+            $data['poster_path'] = $request->file('poster')->store('posters', 'public');
+        }
 
         $event = Event::create($data);
 
@@ -79,7 +87,22 @@ class EventController extends Controller
 
     public function update(EventRequest $request, Event $event): RedirectResponse
     {
-        $event->update($request->validated());
+        $data = $request->safe()->except('poster');
+
+        // Remember the old poster, so we can delete its file once the new one is saved.
+        $oldPosterPath = $event->poster_path;
+
+        if ($request->hasFile('poster')) {
+            $data['poster_path'] = $request->file('poster')->store('posters', 'public');
+        }
+
+        $event->update($data);
+
+        // Only when a new poster was uploaded. Without this, every replaced poster
+        // would stay in the storage folder forever.
+        if ($request->hasFile('poster') && $oldPosterPath) {
+            Storage::disk('public')->delete($oldPosterPath);
+        }
 
         return redirect()
             ->route('events.show', $event)
@@ -89,6 +112,10 @@ class EventController extends Controller
     public function destroy(Event $event): RedirectResponse
     {
         Gate::authorize('delete', $event);
+
+        if ($event->poster_path) {
+            Storage::disk('public')->delete($event->poster_path);
+        }
 
         $event->delete();
 

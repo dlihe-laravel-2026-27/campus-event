@@ -5,7 +5,8 @@
         <div class="col-md-8">
             <div class="card">
                 <div class="card-body">
-                    <form action="{{ route('events.store') }}" method="POST">
+                    {{-- enctype="multipart/form-data" is needed to send a file. Without it, only the file's name is sent. --}}
+                    <form action="{{ route('events.store') }}" method="POST" enctype="multipart/form-data">
                         {{-- A hidden security token. Laravel rejects any POST form without it (error 419). --}}
                         @csrf
 
@@ -37,6 +38,8 @@
                         <x-input name="venue" label="Venue" required />
                         <x-input name="starts_at" label="Starts at" type="datetime-local" required />
                         <x-input name="capacity" label="Capacity" type="number" min="1" placeholder="Leave empty for unlimited" />
+                        {{-- accept="image/*" only filters the file picker. The server still checks the file. --}}
+                        <x-input name="poster" label="Poster (optional, image up to 2 MB)" type="file" accept="image/*" />
 
                         <button type="submit" class="btn btn-primary">Save event</button>
                         <a href="{{ route('events.index') }}" class="btn btn-link">Cancel</a>

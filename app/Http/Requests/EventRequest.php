@@ -41,6 +41,9 @@ class EventRequest extends FormRequest
             'starts_at' => ['required', 'date', 'after:now'],
             // nullable: leaving it empty is allowed and means "unlimited".
             'capacity' => ['nullable', 'integer', 'min:1'],
+            // image: jpg, jpeg, png, bmp, gif or webp (Laravel checks the file's contents, not only its name).
+            // max:2048 is in kilobytes, so 2 MB, the same as PHP's default upload limit.
+            'poster' => ['nullable', 'image', 'max:2048'],
         ];
     }
 
