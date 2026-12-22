@@ -1,0 +1,28 @@
+<x-layout title="Events | Campus Events">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="mb-0">Upcoming events</h1>
+        <a href="{{ route('events.create') }}" class="btn btn-primary">Create event</a>
+    </div>
+
+    <div class="row">
+        {{-- @forelse is a foreach with an @empty part for when the list has nothing in it. --}}
+        @forelse ($events as $event)
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <span class="badge bg-secondary mb-2">{{ $event['club'] }}</span>
+                        <h5 class="card-title">{{ $event['title'] }}</h5>
+                        <p class="card-text mb-1"><strong>When:</strong> {{ $event['starts_at'] }}</p>
+                        <p class="card-text mb-1"><strong>Where:</strong> {{ $event['venue'] }}</p>
+                        {{-- ?? shows "Unlimited" when capacity is null. --}}
+                        <p class="card-text"><strong>Places:</strong> {{ $event['capacity'] ?? 'Unlimited' }}</p>
+                    </div>
+                </div>
+            </div>
+        @empty
+            <div class="col">
+                <div class="alert alert-info">There are no upcoming events yet. Check back soon!</div>
+            </div>
+        @endforelse
+    </div>
+</x-layout>

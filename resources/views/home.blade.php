@@ -4,6 +4,7 @@
         <p class="lead">
             Find out what the clubs at the institute are organising, and register for the events you want to attend.
         </p>
-        <a href="{{ route('about') }}" class="btn btn-primary btn-lg">Learn more</a>
+        <a href="{{ route('events.index') }}" class="btn btn-primary btn-lg">Browse events</a>
+        <a href="{{ route('about') }}" class="btn btn-outline-secondary btn-lg">Learn more</a>
     </div>
 </x-layout>
