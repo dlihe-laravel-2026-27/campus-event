@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\EventFilterRequest;
 use App\Http\Requests\EventRequest;
 use App\Models\Club;
 use App\Models\Event;
@@ -13,16 +14,31 @@ use Illuminate\View\View;
 
 class EventController extends Controller
 {
-    public function index(): View
+    // The filter form uses GET, so its values arrive in the URL: /events?club=2&date=2027-01-15.
+    // Anyone can type a URL, so EventFilterRequest checks the values like any other form.
+    public function index(EventFilterRequest $request): View
     {
         // with('club') loads every event's club in one extra query, instead of one query per event.
         // withCount('attendees') adds attendees_count to each event, counted in the same query.
+        // when() adds its part of the query only if the first argument is true, here: if that filter was filled in.
         $events = Event::with('club')
             ->withCount('attendees')
+            ->when($request->filled('club'), function ($query) use ($request) {
+                $query->where('club_id', $request->input('club'));
+            })
+            ->when($request->filled('date'), function ($query) use ($request) {
+                // whereDate compares only the day, so an event at 14:00 on that day matches.
+                $query->whereDate('starts_at', $request->input('date'));
+            })
             ->orderBy('starts_at')
-            ->paginate(9);
+            ->paginate(9)
+            // Keeps ?club=...&date=... in the page links, so page 2 is still filtered.
+            ->withQueryString();
 
-        return view('events.index', ['events' => $events]);
+        return view('events.index', [
+            'events' => $events,
+            'clubs' => Club::orderBy('name')->get(),
+        ]);
     }
 
     public function create(): View

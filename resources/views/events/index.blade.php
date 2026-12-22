@@ -7,6 +7,41 @@
         @endcan
     </div>
 
+    {{-- method="GET" puts the choices in the URL, so a filtered list can be bookmarked or shared.
+         No @csrf: GET forms only read data, they never change it. --}}
+    <form action="{{ route('events.index') }}" method="GET" class="row g-2 align-items-end mb-4">
+        <div class="col-md-4">
+            <label for="club" class="form-label">Club</label>
+            <select id="club" name="club" class="form-select @error('club') is-invalid @enderror">
+                <option value="">All clubs</option>
+                @foreach ($clubs as $club)
+                    {{-- request('club') is the value in the URL, so the chosen club stays selected. --}}
+                    <option value="{{ $club->id }}" @selected(request('club') == $club->id)>{{ $club->name }}</option>
+                @endforeach
+            </select>
+            @error('club')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+        </div>
+
+        <div class="col-md-3">
+            <label for="date" class="form-label">Date</label>
+            <input type="date" id="date" name="date" value="{{ request('date') }}"
+                   class="form-control @error('date') is-invalid @enderror">
+            @error('date')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+        </div>
+
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            {{-- Only show Clear when a filter is in use. --}}
+            @if (request()->filled('club') || request()->filled('date'))
+                <a href="{{ route('events.index') }}" class="btn btn-outline-secondary">Clear</a>
+            @endif
+        </div>
+    </form>
+
     <div class="row">
         {{-- @forelse is a foreach with an @empty part for when the list has nothing in it. --}}
         @forelse ($events as $event)
@@ -16,7 +51,7 @@
                         <img src="{{ asset('storage/' . $event->poster_path) }}" alt="Poster for {{ $event->title }}" class="card-img-top">
                     @endif
                     <div class="card-body">
-                        <span class="badge bg-secondary mb-2">{{ $event->club->name }}</span>
+                        <span class="badge text-bg-warning mb-2">{{ $event->club->name }}</span>
                         <h5 class="card-title">
                             <a href="{{ route('events.show', $event) }}">{{ $event->title }}</a>
                         </h5>
@@ -37,7 +72,11 @@
             </div>
         @empty
             <div class="col">
-                <div class="alert alert-info">There are no upcoming events yet. Check back soon!</div>
+                @if (request()->filled('club') || request()->filled('date'))
+                    <div class="alert alert-info">No events match these filters.</div>
+                @else
+                    <div class="alert alert-info">There are no upcoming events yet. Check back soon!</div>
+                @endif
             </div>
         @endforelse
     </div>
