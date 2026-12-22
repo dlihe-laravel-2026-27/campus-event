@@ -30,9 +30,22 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // 20 events by our organizer. The fn () runs once per event, so each one gets a random club.
-        Event::factory()->count(20)->create([
+        $events = Event::factory()->count(20)->create([
             'user_id' => $organizer->id,
             'club_id' => fn () => $clubs->random()->id,
         ]);
+
+        // The student we act as until M5 adds login. Registered for 2 events, so "My events" isn't empty.
+        $student = User::factory()->create([
+            'name' => 'Sam Student',
+            'email' => 'student@example.com',
+        ]);
+        $student->registeredEvents()->attach($events->random(2));
+
+        // 8 more students, each registered for 3 random events, so the counts aren't all zero.
+        // At most 9 people per event, and the smallest capacity is 10, so no event is over capacity.
+        User::factory()->count(8)->create()->each(function (User $user) use ($events) {
+            $user->registeredEvents()->attach($events->random(3));
+        });
     }
 }

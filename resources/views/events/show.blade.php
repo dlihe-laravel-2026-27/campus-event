@@ -10,12 +10,42 @@
 
                     <p class="card-text mb-1"><strong>When:</strong> {{ $event->starts_at->format('D j M Y, g:i A') }}</p>
                     <p class="card-text mb-1"><strong>Where:</strong> {{ $event->venue }}</p>
-                    <p class="card-text mb-1"><strong>Places:</strong> {{ $event->capacity ?? 'Unlimited' }}</p>
+                    <p class="card-text mb-1">
+                        <strong>Registered:</strong>
+                        {{-- attendees_count comes from loadCount('attendees') in the controller. --}}
+                        @if ($event->capacity)
+                            {{ $event->attendees_count }} / {{ $event->capacity }}
+                            @if ($event->attendees_count >= $event->capacity)
+                                <span class="badge bg-danger">Full</span>
+                            @endif
+                        @else
+                            {{ $event->attendees_count }} (no limit)
+                        @endif
+                    </p>
                     <p class="card-text"><strong>Organizer:</strong> {{ $event->organizer->name }}</p>
 
                     <p class="card-text">{{ $event->description }}</p>
 
-                    <div class="d-flex gap-2">
+                    {{-- Registration. TEMPORARY until M5: we act as the seeded student. --}}
+                    <div class="mb-3">
+                        @if ($isRegistered)
+                            <form action="{{ route('registrations.destroy', $event) }}" method="POST">
+                                @csrf
+                                @method('DELETE')
+                                <span class="badge bg-success me-2">You are registered</span>
+                                <button type="submit" class="btn btn-outline-secondary btn-sm">Cancel registration</button>
+                            </form>
+                        @elseif ($event->capacity && $event->attendees_count >= $event->capacity)
+                            <button type="button" class="btn btn-secondary" disabled>Event full</button>
+                        @else
+                            <form action="{{ route('registrations.store', $event) }}" method="POST">
+                                @csrf
+                                <button type="submit" class="btn btn-success">Register</button>
+                            </form>
+                        @endif
+                    </div>
+
+                    <div class="d-flex gap-2 border-top pt-3">
                         <a href="{{ route('events.edit', $event) }}" class="btn btn-primary">Edit</a>
 
                         {{-- A link can only send GET, so deleting needs a small form. --}}

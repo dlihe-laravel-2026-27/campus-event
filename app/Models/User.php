@@ -5,6 +5,7 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -43,5 +44,11 @@ class User extends Authenticatable
     public function organizedEvents(): HasMany
     {
         return $this->hasMany(Event::class);
+    }
+
+    // The events this user registered for, through the event_user pivot table.
+    public function registeredEvents(): BelongsToMany
+    {
+        return $this->belongsToMany(Event::class)->withTimestamps();
     }
 }

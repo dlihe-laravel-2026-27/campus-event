@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Event extends Model
 {
@@ -39,5 +40,18 @@ class Event extends Model
     public function organizer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    // The students registered for this event, through the event_user pivot table.
+    // withTimestamps() fills created_at and updated_at on the pivot row, so we know when they registered.
+    public function attendees(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class)->withTimestamps();
+    }
+
+    public function isFull(): bool
+    {
+        // null capacity means unlimited, so the event is never full.
+        return $this->capacity !== null && $this->attendees()->count() >= $this->capacity;
     }
 }

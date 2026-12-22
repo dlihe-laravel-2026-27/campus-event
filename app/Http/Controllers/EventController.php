@@ -14,7 +14,9 @@ class EventController extends Controller
     public function index(): View
     {
         // with('club') loads every event's club in one extra query, instead of one query per event.
+        // withCount('attendees') adds attendees_count to each event, counted in the same query.
         $events = Event::with('club')
+            ->withCount('attendees')
             ->orderBy('starts_at')
             ->paginate(9);
 
@@ -49,7 +51,13 @@ class EventController extends Controller
     // or shows a 404 page if there is no event with that id.
     public function show(Event $event): View
     {
-        return view('events.show', ['event' => $event]);
+        // loadCount() is withCount() for a model we already have: it adds attendees_count.
+        $event->loadCount('attendees');
+
+        return view('events.show', [
+            'event' => $event,
+            'isRegistered' => $event->attendees()->where('user_id', $this->currentStudent()->id)->exists(),
+        ]);
     }
 
     public function edit(Event $event): View
